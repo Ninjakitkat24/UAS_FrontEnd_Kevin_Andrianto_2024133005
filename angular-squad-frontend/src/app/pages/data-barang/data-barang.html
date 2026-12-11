@@ -1,0 +1,233 @@
+<section class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-sm font-medium text-slate-500">Master Data</p>
+      <h2 class="mt-1 text-2xl font-bold text-slate-900">Data Barang</h2>
+    </div>
+    <a
+      routerLink="/transaksi-penjualan"
+      class="rounded-lg border border-blue-600 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+    >
+      Buka Transaksi Penjualan
+    </a>
+  </div>
+
+  @if (errorMessage(); as error) {
+    <p role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      {{ error }}
+    </p>
+  }
+  @if (successMessage(); as success) {
+    <p role="status" class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+      {{ success }}
+    </p>
+  }
+
+  <form
+    (ngSubmit)="saveBarang()"
+    class="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-2 xl:grid-cols-4"
+  >
+    <h3 class="text-lg font-semibold text-slate-900 md:col-span-2 xl:col-span-4">
+      {{ editingId === null ? 'Tambah Barang' : 'Ubah Barang ' + kodeBarang(editingId) }}
+    </h3>
+    <label class="block text-sm font-medium text-slate-700">
+      Kategori
+      <input
+        name="kategori"
+        [(ngModel)]="form.kategori"
+        maxlength="80"
+        required
+        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </label>
+    <label class="block text-sm font-medium text-slate-700">
+      Nama Barang
+      <input
+        name="namaBarang"
+        [(ngModel)]="form.namaBarang"
+        maxlength="160"
+        required
+        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </label>
+    <label class="block text-sm font-medium text-slate-700">
+      Harga (Rp)
+      <input
+        name="harga"
+        type="number"
+        [(ngModel)]="form.harga"
+        min="0"
+        step="0.01"
+        required
+        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </label>
+    <label class="block text-sm font-medium text-slate-700">
+      Stok
+      <input
+        name="stok"
+        type="number"
+        [(ngModel)]="form.stok"
+        min="0"
+        step="1"
+        required
+        class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </label>
+    <div class="flex flex-wrap gap-2 md:col-span-2 xl:col-span-4">
+      <button
+        type="submit"
+        [disabled]="isSaving()"
+        class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ isSaving() ? 'Menyimpan...' : editingId === null ? 'Tambah Barang' : 'Simpan Perubahan' }}
+      </button>
+      @if (editingId !== null) {
+        <button
+          type="button"
+          (click)="resetForm()"
+          class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          Batal
+        </button>
+      }
+    </div>
+  </form>
+
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+      <h3 class="font-semibold text-slate-900">Daftar Master Barang</h3>
+      <div class="flex items-center gap-3">
+        @if (selectedIds().size > 0) {
+          <button
+            type="button"
+            (click)="deleteSelected()"
+            [disabled]="isDeletingSelected()"
+            class="rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {{ isDeletingSelected() ? 'Menghapus...' : 'Hapus Terpilih (' + selectedIds().size + ')' }}
+          </button>
+        }
+        <button
+          type="button"
+          (click)="loadBarang()"
+          class="text-sm font-medium text-blue-700 transition hover:text-blue-900"
+        >
+          Muat ulang
+        </button>
+      </div>
+    </div>
+    <div class="grid gap-3 border-b border-slate-200 px-5 py-4 md:grid-cols-3">
+      <label for="barang-search" class="block text-sm font-medium text-slate-700">
+        Filter pencarian
+        <input
+          id="barang-search"
+          type="search"
+          placeholder="Kode atau nama barang..."
+          [ngModel]="searchTerm()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="searchTerm.set($event)"
+          class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        />
+      </label>
+      <label for="barang-category-filter" class="block text-sm font-medium text-slate-700">
+        Filter kategori
+        <select
+          id="barang-category-filter"
+          [ngModel]="categoryFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="categoryFilter.set($event)"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        >
+          <option value="">Semua kategori</option>
+          @for (category of categories(); track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </label>
+      <label for="barang-stock-filter" class="block text-sm font-medium text-slate-700">
+        Filter stok
+        <select
+          id="barang-stock-filter"
+          [ngModel]="stockFilter()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="stockFilter.set($event)"
+          class="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        >
+          <option value="all">Semua stok</option>
+          <option value="available">Stok tersedia</option>
+          <option value="outOfStock">Stok habis</option>
+        </select>
+      </label>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[800px] divide-y divide-slate-200 text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            <th scope="col" class="w-12 px-5 py-3">
+              <input
+                type="checkbox"
+                aria-label="Pilih semua barang yang ditampilkan"
+                [checked]="isAllVisibleSelected()"
+                (change)="onSelectAllChange($event)"
+              />
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">Kode</th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              <button type="button" (click)="sortBy('kategori')">Kategori ↕</button>
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              <button type="button" (click)="sortBy('namaBarang')">Nama Barang ↕</button>
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              <button type="button" (click)="sortBy('harga')">Harga ↕</button>
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              <button type="button" (click)="sortBy('stok')">Stok ↕</button>
+            </th>
+            <th scope="col" class="px-5 py-3 text-right font-semibold">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          @if (isLoading()) {
+            <tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">Memuat data barang...</td></tr>
+          } @else {
+            @for (barang of filteredBarang(); track barang.id) {
+              <tr class="text-slate-700 transition hover:bg-slate-50">
+                <td class="px-5 py-4">
+                  <input
+                    type="checkbox"
+                    [attr.aria-label]="'Pilih ' + barang.namaBarang"
+                    [checked]="selectedIds().has(barang.id)"
+                    (change)="onBarangSelectionChange(barang.id, $event)"
+                  />
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 font-medium text-slate-900">{{ kodeBarang(barang.id) }}</td>
+                <td class="px-5 py-4">{{ barang.kategori }}</td>
+                <td class="px-5 py-4">{{ barang.namaBarang }}</td>
+                <td class="whitespace-nowrap px-5 py-4">{{ formatRupiah(barang.harga) }}</td>
+                <td class="px-5 py-4">{{ barang.stok }}</td>
+                <td class="whitespace-nowrap px-5 py-4 text-right">
+                  <div class="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      (click)="editBarang(barang)"
+                      class="rounded-md bg-yellow-400 px-3 py-1.5 font-semibold text-yellow-950 transition hover:bg-yellow-500"
+                    >Edit</button>
+                    <button
+                      type="button"
+                      (click)="deleteBarang(barang)"
+                      class="rounded-md bg-red-600 px-3 py-1.5 font-semibold text-white transition hover:bg-red-700"
+                    >Hapus</button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="px-5 py-8 text-center text-slate-500">Tidak ada data barang.</td></tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

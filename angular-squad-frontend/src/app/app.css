@@ -1,0 +1,70 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-wrapper {
+  min-height: 100vh;
+  background: #f4f6f9;
+}
+
+.app-header {
+  background: #fff;
+}
+
+.app-sidebar {
+  color: #c2c7d0;
+  background: #343a40;
+}
+
+.app-sidebar .sidebar-brand {
+  justify-content: flex-start;
+  color: #fff;
+  text-decoration: none;
+}
+
+.app-sidebar .brand-image {
+  flex: 0 0 auto;
+  font-size: 1.55rem;
+}
+
+.sidebar-wrapper > nav:first-child {
+  flex: 1 0 auto;
+}
+
+.sidebar-logout {
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.app-main {
+  min-width: 0;
+}
+
+.app-content {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sidebar-overlay {
+  border: 0;
+}
+
+.app-wrapper.sidebar-collapse .app-sidebar:not(:hover) .sidebar-menu-label,
+.app-wrapper.sidebar-collapse .app-sidebar:not(:hover) .fa-chevron-right {
+  display: none;
+}
+
+@media (max-width: 575.98px) {
+  .app-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
